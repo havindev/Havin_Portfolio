@@ -24,7 +24,7 @@ const profile: Profile = {
   phone: "0899160101",
   location: "Ho Chi Minh City, Vietnam",
   location_en: "Ho Chi Minh City, Vietnam",
-  cv_url: "",
+  cv_url: "/cv/nguyen-tran-trung-hieu-game-designer.pdf",
   avatar_url: "/images/avatar-photo.jpg",
   stats: [
     { label: "Games Shipped", value: "2" },
