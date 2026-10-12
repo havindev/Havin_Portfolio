@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0c0a14;
+  --surface: #15111f;
+  --surface-raised: #1c1729;
+  --foreground: #f6f3ff;
+  --muted: #9a93b8;
+  --border: #2d2740;
+  --ink: #0a0810; /* pixel outline color, like a sprite's 1px black border */
+  --accent-design: #ff6b35;
+  --accent-dev: #35e0d0;
+  --accent: var(--accent-design);
+  --pixel-shadow: 4px 4px 0 0 var(--ink);
+  --pixel-shadow-sm: 2px 2px 0 0 var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-design: var(--accent-design);
+  --color-accent-dev: var(--accent-dev);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-pixel: var(--font-pixel);
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  transition: background 0.6s ease;
+  /* Hand-pixelled stepped-arrow cursor (gold, ink outline) — reinforces the "playing a game" feel site-wide. */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24' width='18' height='24'%3E%3Cg fill='%23FFD166' stroke='%230a0810' stroke-width='0.6'%3E%3Crect x='0' y='0' width='3' height='3'/%3E%3Crect x='0' y='3' width='3' height='3'/%3E%3Crect x='3' y='3' width='3' height='3'/%3E%3Crect x='0' y='6' width='3' height='3'/%3E%3Crect x='3' y='6' width='3' height='3'/%3E%3Crect x='6' y='6' width='3' height='3'/%3E%3Crect x='0' y='9' width='3' height='3'/%3E%3Crect x='3' y='9' width='3' height='3'/%3E%3Crect x='6' y='9' width='3' height='3'/%3E%3Crect x='9' y='9' width='3' height='3'/%3E%3Crect x='0' y='12' width='3' height='3'/%3E%3Crect x='3' y='12' width='3' height='3'/%3E%3Crect x='6' y='12' width='3' height='3'/%3E%3Crect x='9' y='12' width='3' height='3'/%3E%3Crect x='12' y='12' width='3' height='3'/%3E%3Crect x='0' y='15' width='3' height='3'/%3E%3Crect x='3' y='15' width='3' height='3'/%3E%3Crect x='6' y='15' width='3' height='3'/%3E%3Crect x='0' y='18' width='3' height='3'/%3E%3Crect x='6' y='18' width='3' height='3'/%3E%3Crect x='0' y='21' width='3' height='3'/%3E%3C/g%3E%3C/svg%3E")
+      1 1,
+    auto;
+}
+
+[data-role="design"] {
+  --accent: var(--accent-design);
+}
+
+[data-role="dev"] {
+  --accent: var(--accent-dev);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), ui-sans-serif, sans-serif;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* subtle pixel-grid texture, like a tilemap floor */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+
+.glow-text {
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Retro game-UI panel: hard corners, thick ink border, offset drop shadow — like an inventory/dialogue box. */
+.card {
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  box-shadow: var(--pixel-shadow);
+  border-radius: 0;
+  transition:
+    transform 0.15s steps(3),
+    box-shadow 0.15s steps(3),
+    border-color 0.15s;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+/* Chunky pixel button: hard shadow that "presses in" on click, NES-menu style. */
+.pixel-btn {
+  border-radius: 0;
+  border: 3px solid var(--ink);
+  box-shadow: var(--pixel-shadow-sm);
+  transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
+}
+
+.pixel-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 0 var(--ink);
+}
+
+/* Faint CRT scanlines for the hero — kept very subtle so body text stays readable. */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    color-mix(in srgb, black 12%, transparent) 0px,
+    color-mix(in srgb, black 12%, transparent) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: "_";
+  animation: blink 1s step-start infinite;
+  color: var(--accent);
+}
+
+@keyframes float-pixel {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-pixel {
+  animation: float-pixel 2.4s ease-in-out infinite;
 }
