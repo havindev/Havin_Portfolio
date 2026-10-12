@@ -37,7 +37,7 @@ export function pickCvUrl(profile: Profile, role: Role, locale: Locale): string 
 
 export const UI_TEXT = {
   vi: {
-    whoami: "whoami",
+    whoami: "havin_nguyen",
     contactCta: "Liên hệ",
     downloadCv: "Tải CV",
     scrollDown: "Cuộn xuống",
@@ -75,7 +75,7 @@ export const UI_TEXT = {
     bootNewGame: "NEW GAME +",
   },
   en: {
-    whoami: "whoami",
+    whoami: "havin_nguyen",
     contactCta: "Contact",
     downloadCv: "Download CV",
     scrollDown: "Scroll down",

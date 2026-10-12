@@ -25,7 +25,7 @@ const profile: Profile = {
   location: "Ho Chi Minh City, Vietnam",
   location_en: "Ho Chi Minh City, Vietnam",
   cv_url: "",
-  avatar_url: "/images/avatar-pixel.png",
+  avatar_url: "/images/avatar-photo.jpg",
   stats: [
     { label: "Games Shipped", value: "2" },
     { label: "Downloads", value: "10K+" },
@@ -87,8 +87,8 @@ const experiences: Experience[] = [
         roles: ["design"],
       },
       {
-        text: "Build level import tool (JSON → LevelData) trên Unity, rút ngắn quy trình đưa level mới vào game.",
-        text_en: "Built a level import tool (JSON → LevelData) in Unity, shortening the pipeline for shipping new levels.",
+        text: "Tự xây pipeline AI phân tích hình học plank/screw/slot, tự sinh blueprint JSON → LevelData cho 150+ level.",
+        text_en: "Built an AI-assisted pipeline analyzing plank/screw/slot geometry, auto-generating JSON → LevelData blueprints for 150+ levels.",
         roles: ["dev"],
       },
       {
@@ -146,14 +146,14 @@ const projects: Project[] = [
     subtitle_dev: "Unity Developer · Google Play",
     subtitle_dev_en: "Unity Developer · Google Play",
     description:
-      "Mobile puzzle game: thiết kế core loop, level design và difficulty curve theo dữ liệu completion rate.",
+      "Mobile puzzle game: thiết kế core loop, level design và difficulty curve, phân tích dữ liệu hình học (plank/screw/slot) trên 150+ level để cân bằng độ khó theo completion rate.",
     description_en:
-      "Mobile puzzle game: designed the core loop, level design, and difficulty curve from completion-rate data.",
+      "Mobile puzzle game: designed the core loop, level design, and difficulty curve, analyzing plank/screw/slot geometry data across 150+ levels to balance difficulty from completion-rate data.",
     description_dev:
-      "Build level import tool (JSON → LevelData) trên Unity, làm việc trực tiếp trong Unity project của studio để tích hợp level và hỗ trợ debug gameplay.",
+      "Tự xây pipeline AI phân tích hình học plank/screw/slot và tự sinh blueprint cho 150+ level (JSON → LevelData) trên Unity, thay vì tạo level thủ công.",
     description_dev_en:
-      "Built a level import tool (JSON → LevelData) in Unity and worked directly in the studio's Unity project to integrate levels and help debug gameplay.",
-    tags: ["Puzzle", "Unity", "Mobile"],
+      "Built an AI-assisted pipeline that analyzes plank/screw/slot geometry and auto-generates blueprints for 150+ levels (JSON → LevelData) in Unity, replacing manual level creation.",
+    tags: ["Puzzle", "Unity", "AI Tools", "Mobile"],
     roles: ["design", "dev"],
     image_url: "/projects/boltora-icon.png",
     metric_label: "10K+ downloads",
@@ -166,12 +166,18 @@ const projects: Project[] = [
     title: "Block Blast: Crystal Garden",
     subtitle: "Game Designer · Google Play",
     subtitle_en: "Game Designer · Google Play",
+    subtitle_dev: "Unity Developer · Google Play",
+    subtitle_dev_en: "Unity Developer · Google Play",
     description:
       "500+ level được thiết kế thủ công, tích hợp Ads & IAP, cân bằng độ khó theo dữ liệu retention.",
     description_en:
       "500+ hand-designed levels, integrated Ads & IAP, difficulty balanced against retention data.",
+    description_dev:
+      "Tự xây hệ thống Unity ML-Agents (reinforcement learning) để AI tự chơi và hỗ trợ cân bằng độ khó, cùng pipeline Python tự sinh nhạc nền và SFX cho game.",
+    description_dev_en:
+      "Built a Unity ML-Agents (reinforcement learning) setup where an AI agent plays the game to help balance difficulty, plus a Python pipeline that procedurally generates the game's music and SFX.",
     tags: ["Puzzle", "Monetization", "Mobile"],
-    roles: ["design"],
+    roles: ["design", "dev"],
     image_url: "/projects/blockblast-icon.png",
     metric_label: "500+ levels",
     link_live:
@@ -219,7 +225,7 @@ const education: Education[] = [
     school: "VTC Academy",
     degree: "Game Developer",
     degree_en: "Game Developer",
-    period: "2025 – 2027",
+    period: "2025 – Present",
     note: "",
     sort_order: 1,
   },

@@ -90,14 +90,16 @@ export function Hero({ profile }: { profile: Profile }) {
         {/* Character-select style portrait */}
         <div className="float-pixel mx-auto lg:mx-0">
           <div className="card relative w-48 p-3 sm:w-56">
-            <Image
-              src={profile.avatar_url || "/images/avatar-pixel.png"}
-              alt={profile.full_name}
-              width={200}
-              height={200}
-              priority
-              className="w-full"
-            />
+            <div className="relative aspect-[4/5] w-full overflow-hidden">
+              <Image
+                src={profile.avatar_url || "/images/avatar-photo.jpg"}
+                alt={profile.full_name}
+                fill
+                sizes="224px"
+                priority
+                className="object-cover"
+              />
+            </div>
             <div
               className="font-pixel absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap border-2 border-ink bg-accent px-2 py-1 text-[9px] text-ink"
             >
