@@ -25,7 +25,7 @@ export default async function Home() {
           <BootScreen name={profile.full_name} />
           <SfxBinder />
           <MusicToggle />
-          <Nav name={profile.full_name} />
+          <Nav />
           <main className="flex-1">
             <Hero profile={profile} />
             <About profile={profile} />

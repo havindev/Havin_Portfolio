@@ -10,7 +10,7 @@ import { PixelCloseIcon, PixelMenuIcon } from "@/components/pixel-icons";
 
 const SECTION_IDS = ["about", "skills", "experience", "projects", "contact"] as const;
 
-export function Nav({ name }: { name: string }) {
+export function Nav() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("about");
   const { t } = useLocale();
@@ -46,8 +46,8 @@ export function Nav({ name }: { name: string }) {
     <header className="sticky top-0 z-50 border-b-[3px] border-ink bg-background/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <a href="#top" className="flex items-center gap-2 font-pixel text-xs tracking-tight sm:text-sm">
-          <Image src="/projects/orynthals-icon.png" alt="" width={24} height={24} className="pixelated" />
-          {name.split(" ").slice(-2).join(" ")}
+          <Image src="/images/logo-h.png" alt="" width={28} height={28} className="pixelated" />
+          Portfolio: Havin Nguyen
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
