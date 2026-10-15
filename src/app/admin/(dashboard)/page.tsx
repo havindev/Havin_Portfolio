@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { defaultContent } from "@/lib/default-content";
-import type { Profile, Stat } from "@/lib/types";
+import { AdminFileUpload } from "@/components/admin-file-upload";
+import { getJobRoles } from "@/lib/roles";
+import type { Profile, JobRole } from "@/lib/types";
 
 export default function AdminProfilePage() {
+  const draggedRole = useRef<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [uploads, setUploads] = useState(0);
+  const uploadBusy = (busy: boolean) => setUploads((count) => count + (busy ? 1 : -1));
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
@@ -19,15 +25,30 @@ export default function AdminProfilePage() {
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
-        setProfile(data ?? defaultContent.profile);
+        const loaded = data ?? defaultContent.profile;
+        setProfile({ ...loaded, job_roles: getJobRoles(loaded).map((job) => ({ ...job, stats: job.stats ?? ((job.id === "design" || job.id === "dev") ? loaded.stats : []) })) });
         setLoading(false);
       });
   }, []);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!profile) return;
+    if (!profile || uploads > 0) return;
+    for (const job of profile.job_roles ?? []) {
+      if (!job.name.trim() || !/^#[0-9a-f]{6}$/i.test(job.color)) {
+        setError("Mỗi role cần tên và màu hợp lệ.");
+        return;
+      }
+      for (const url of [job.cv_url, job.cv_url_en]) {
+        if (url.trim() && !/^(https?:\/\/|\/(?!\/))/i.test(url.trim())) {
+          setError("Link CV phải bắt đầu bằng https://, http:// hoặc /.");
+          return;
+        }
+      }
+    }
     setSaving(true);
+    setError("");
+    setSavedAt(null);
 
     const supabase = createClient();
     const payload = { ...profile };
@@ -39,27 +60,26 @@ export default function AdminProfilePage() {
       : await supabase.from("profile").update(payload).eq("id", profile.id).select().single();
 
     setSaving(false);
+    if (error) setError(error.message);
     if (!error && data) {
       setProfile(data);
       setSavedAt(Date.now());
     }
   }
 
-  function updateStat(index: number, patch: Partial<Stat>) {
-    if (!profile) return;
-    const stats = [...profile.stats];
-    stats[index] = { ...stats[index], ...patch };
-    setProfile({ ...profile, stats });
+  function moveRole(id: string, index: number) {
+    if (!profile?.job_roles || saving) return;
+    const roles = [...profile.job_roles];
+    const from = roles.findIndex((role) => role.id === id);
+    if (from < 0 || index < 0 || index >= roles.length) return;
+    roles.splice(index, 0, roles.splice(from, 1)[0]);
+    setProfile({ ...profile, job_roles: roles });
+    setSavedAt(null);
   }
 
-  function addStat() {
+  function updateRole(index: number, patch: Partial<JobRole>) {
     if (!profile) return;
-    setProfile({ ...profile, stats: [...profile.stats, { label: "", value: "" }] });
-  }
-
-  function removeStat(index: number) {
-    if (!profile) return;
-    setProfile({ ...profile, stats: profile.stats.filter((_, i) => i !== index) });
+    setProfile({ ...profile, job_roles: profile.job_roles!.map((job, i) => i === index ? { ...job, ...patch } : job) });
   }
 
   if (loading || !profile) return <p className="text-muted">Đang tải…</p>;
@@ -83,69 +103,48 @@ export default function AdminProfilePage() {
         Mỗi trường có cặp VI / EN. Để trống ô EN thì bản tiếng Anh sẽ tự fallback về bản tiếng Việt.
       </p>
 
-      <fieldset className="card space-y-4 rounded-2xl p-5">
-        <legend className="px-1 text-sm font-medium text-accent">Tagline — Game Designer</legend>
-        <Field label="VI">
-          <Input
-            value={profile.tagline_designer}
-            onChange={(v) => setProfile({ ...profile, tagline_designer: v })}
-          />
-        </Field>
-        <Field label="EN">
-          <Input
-            value={profile.tagline_designer_en ?? ""}
-            onChange={(v) => setProfile({ ...profile, tagline_designer_en: v })}
-          />
-        </Field>
-      </fieldset>
-
-      <fieldset className="card space-y-4 rounded-2xl p-5">
-        <legend className="px-1 text-sm font-medium text-accent">Tagline — Unity Developer</legend>
-        <Field label="VI">
-          <Input
-            value={profile.tagline_developer}
-            onChange={(v) => setProfile({ ...profile, tagline_developer: v })}
-          />
-        </Field>
-        <Field label="EN">
-          <Input
-            value={profile.tagline_developer_en ?? ""}
-            onChange={(v) => setProfile({ ...profile, tagline_developer_en: v })}
-          />
-        </Field>
-      </fieldset>
-
-      <fieldset className="card space-y-4 rounded-2xl p-5">
-        <legend className="px-1 text-sm font-medium text-accent">Summary — Game Designer</legend>
-        <Field label="VI">
-          <Textarea
-            value={profile.summary_designer}
-            onChange={(v) => setProfile({ ...profile, summary_designer: v })}
-          />
-        </Field>
-        <Field label="EN">
-          <Textarea
-            value={profile.summary_designer_en ?? ""}
-            onChange={(v) => setProfile({ ...profile, summary_designer_en: v })}
-          />
-        </Field>
-      </fieldset>
-
-      <fieldset className="card space-y-4 rounded-2xl p-5">
-        <legend className="px-1 text-sm font-medium text-accent">Summary — Unity Developer</legend>
-        <Field label="VI">
-          <Textarea
-            value={profile.summary_developer}
-            onChange={(v) => setProfile({ ...profile, summary_developer: v })}
-          />
-        </Field>
-        <Field label="EN">
-          <Textarea
-            value={profile.summary_developer_en ?? ""}
-            onChange={(v) => setProfile({ ...profile, summary_developer_en: v })}
-          />
-        </Field>
-      </fieldset>
+      <section className="space-y-4">
+        <h2 className="text-lg font-medium">Role công việc</h2>
+        <p className="text-xs text-muted">Thêm role như Digital Marketing, Web / Mobile Developer, Animator, VFX Artist, 3D Modeler. Role đầu tiên là mặc định. Kéo thả role rồi bấm Lưu thay đổi. CV cần đúng ngôn ngữ; để trống sẽ ẩn nút tải.</p>
+        {profile.job_roles?.map((job, index) => (
+          <fieldset key={job.id} onDragOver={(e) => { if (draggedRole.current) e.preventDefault(); }} onDrop={(e) => { e.preventDefault(); if (draggedRole.current) moveRole(draggedRole.current, index); draggedRole.current = null; }} className="card space-y-4 p-5" style={{ borderColor: job.color }}>
+            <legend>{job.name || "Role mới"}</legend>
+            <button type="button" draggable={!saving} onDragStart={(e) => { draggedRole.current = job.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", job.id); }} onDragEnd={() => { draggedRole.current = null; }} className="cursor-grab px-3 py-2" aria-label="Kéo để sắp xếp role">⠿ Kéo để sắp xếp</button>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(["name", "name_en", "tagline", "tagline_en"] as const).map((key) => (
+                <Field key={key} label={({ name: "Tên role (VI)", name_en: "Tên role (EN)", tagline: "Tagline (VI)", tagline_en: "Tagline (EN)", cv_url: "Link CV PDF (VI)", cv_url_en: "Link CV PDF (EN)" })[key]}>
+                  <input required={key === "name"} type="text" value={job[key]} onChange={(e) => updateRole(index, { [key]: e.target.value })} className="w-full border border-border bg-surface-raised px-3 py-2" />
+                </Field>
+              ))}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(["cv_url", "cv_url_en"] as const).map((key) => <AdminFileUpload key={key} label={key === "cv_url" ? "CV tiếng Việt (PDF)" : "CV tiếng Anh (PDF)"} kind="cv" value={job[key]} disabled={saving || uploads > 0} onBusyChange={uploadBusy} onChange={(url) => setProfile((current) => current ? { ...current, job_roles: current.job_roles!.map((role) => role.id === job.id ? { ...role, [key]: url } : role) } : current)} />)}
+            </div>
+            <Field label="Màu nhấn"><input type="color" value={job.color} onChange={(e) => updateRole(index, { color: e.target.value })} /><span className="ml-3 font-mono">{job.color}</span></Field>
+            <Field label="Giới thiệu ngắn Hero (VI)"><Textarea value={job.intro ?? ""} onChange={(v) => updateRole(index, { intro: v })} /></Field>
+            <Field label="Giới thiệu ngắn Hero (EN)"><Textarea value={job.intro_en ?? ""} onChange={(v) => updateRole(index, { intro_en: v })} /></Field>
+            <Field label="Giới thiệu (VI)"><Textarea value={job.summary} onChange={(v) => updateRole(index, { summary: v })} /></Field>
+            <Field label="Giới thiệu (EN)"><Textarea value={job.summary_en} onChange={(v) => updateRole(index, { summary_en: v })} /></Field>
+            <fieldset className="space-y-2 border border-border p-3">
+              <legend>Số liệu riêng cho role</legend>
+              {(job.stats ?? []).map((stat, i) => <div key={i} className="grid gap-2 sm:grid-cols-4">
+                <Input value={stat.value} onChange={(value) => updateRole(index, { stats: job.stats!.map((s, n) => n === i ? { ...s, value } : s) })} />
+                <Input value={stat.label} onChange={(label) => updateRole(index, { stats: job.stats!.map((s, n) => n === i ? { ...s, label } : s) })} />
+                <Input value={stat.label_en ?? ""} onChange={(label_en) => updateRole(index, { stats: job.stats!.map((s, n) => n === i ? { ...s, label_en } : s) })} />
+                <button type="button" onClick={() => updateRole(index, { stats: job.stats!.filter((_, n) => n !== i) })}>Xoá</button>
+              </div>)}
+              <p className="text-xs text-muted">Giá trị · Nhãn VI · Nhãn EN. Để danh sách trống sẽ ẩn số liệu của role.</p>
+              <button type="button" className="text-accent" onClick={() => updateRole(index, { stats: [...(job.stats ?? []), { value: "", label: "", label_en: "" }] })}>+ Thêm số liệu</button>
+            </fieldset>
+            <div className="flex gap-4 text-sm">
+              <button type="button" disabled={saving || index === 0} onClick={() => moveRole(job.id, index - 1)}>↑ Đưa lên</button>
+              <button type="button" disabled={saving || index === profile.job_roles!.length - 1} onClick={() => moveRole(job.id, index + 1)}>↓ Đưa xuống</button>
+              <button type="button" disabled={saving || uploads > 0 || profile.job_roles!.length === 1} onClick={() => { if (window.confirm("Xoá role này? Dự án và kinh nghiệm vẫn được giữ lại.")) setProfile({ ...profile, job_roles: profile.job_roles!.filter((r) => r.id !== job.id) }); }}>Xoá role</button>
+            </div>
+          </fieldset>
+        ))}
+        <button type="button" className="text-accent" onClick={() => setProfile({ ...profile, job_roles: [...profile.job_roles!, { id: crypto.randomUUID(), name: "", name_en: "", color: "#a78bfa", tagline: "", tagline_en: "", summary: "", summary_en: "", cv_url: "", cv_url_en: "" }] })}>+ Thêm role</button>
+      </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Email">
@@ -162,90 +161,13 @@ export default function AdminProfilePage() {
         </Field>
       </div>
 
-      <fieldset className="card space-y-4 rounded-2xl p-5">
-        <legend className="px-1 text-sm font-medium text-accent">CV (PDF) theo vai trò</legend>
-        <p className="text-xs text-muted">
-          Nút &ldquo;Tải CV&rdquo; sẽ trỏ tới CV Developer khi đang xem vai trò Unity Developer (nếu có),
-          ngược lại dùng CV Designer.
-        </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="CV — Game Designer (VI)">
-            <Input value={profile.cv_url} onChange={(v) => setProfile({ ...profile, cv_url: v })} />
-          </Field>
-          <Field label="CV — Game Designer (EN)">
-            <Input
-              value={profile.cv_url_en ?? ""}
-              onChange={(v) => setProfile({ ...profile, cv_url_en: v })}
-            />
-          </Field>
-          <Field label="CV — Unity Developer (VI, tuỳ chọn)">
-            <Input
-              value={profile.cv_url_dev ?? ""}
-              onChange={(v) => setProfile({ ...profile, cv_url_dev: v })}
-            />
-          </Field>
-          <Field label="CV — Unity Developer (EN, tuỳ chọn)">
-            <Input
-              value={profile.cv_url_dev_en ?? ""}
-              onChange={(v) => setProfile({ ...profile, cv_url_dev_en: v })}
-            />
-          </Field>
-        </div>
-      </fieldset>
+      <AdminFileUpload label="Ảnh đại diện" kind="image" value={profile.avatar_url} disabled={saving || uploads > 0} onBusyChange={uploadBusy} onChange={(url) => setProfile((current) => current ? { ...current, avatar_url: url } : current)} />
 
-      <Field label="Link ảnh đại diện">
-        <Input
-          value={profile.avatar_url}
-          onChange={(v) => setProfile({ ...profile, avatar_url: v })}
-        />
-      </Field>
-
-      <div>
-        <p className="mb-2 text-sm font-medium text-muted">Số liệu nổi bật (stats)</p>
-        <div className="space-y-2">
-          {profile.stats.map((s, i) => (
-            <div key={i} className="flex gap-2">
-              <input
-                value={s.value}
-                onChange={(e) => updateStat(i, { value: e.target.value })}
-                placeholder="Giá trị"
-                className="w-20 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
-              />
-              <input
-                value={s.label}
-                onChange={(e) => updateStat(i, { label: e.target.value })}
-                placeholder="Nhãn (VI)"
-                className="flex-1 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
-              />
-              <input
-                value={s.label_en ?? ""}
-                onChange={(e) => updateStat(i, { label_en: e.target.value })}
-                placeholder="Label (EN)"
-                className="flex-1 rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
-              />
-              <button
-                type="button"
-                onClick={() => removeStat(i)}
-                className="rounded-lg border border-border px-3 text-sm text-muted hover:text-red-400"
-              >
-                Xoá
-              </button>
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={addStat}
-          className="mt-2 text-sm text-accent hover:underline"
-        >
-          + Thêm số liệu
-        </button>
-      </div>
-
+      {error && <p role="alert" className="text-red-400">Không lưu được: {error}</p>}
       <div className="flex items-center gap-4">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploads > 0}
           className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-black disabled:opacity-50"
         >
           {saving ? "Đang lưu…" : "Lưu thay đổi"}

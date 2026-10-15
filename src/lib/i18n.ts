@@ -1,3 +1,4 @@
+import { getJobRoles } from "./roles";
 import type { Bullet, Locale, Profile, Project, Role } from "@/lib/types";
 
 /** Returns the English value when present and locale is "en", else the Vietnamese original. */
@@ -27,12 +28,10 @@ export function pickProjectSubtitle(project: Project, role: Role, locale: Locale
   return pick(project.subtitle, project.subtitle_en, locale);
 }
 
-/** CV download link for the active role — Developer view falls back to the Designer CV if unset. */
+/** CVs must match both the selected role and language. */
 export function pickCvUrl(profile: Profile, role: Role, locale: Locale): string {
-  if (role === "dev" && profile.cv_url_dev && profile.cv_url_dev.trim()) {
-    return locale === "en" && profile.cv_url_dev_en ? profile.cv_url_dev_en : profile.cv_url_dev;
-  }
-  return locale === "en" && profile.cv_url_en ? profile.cv_url_en : profile.cv_url;
+  const selected = getJobRoles(profile).find((item) => item.id === role);
+  return (locale === "en" ? selected?.cv_url_en : selected?.cv_url)?.trim() ?? "";
 }
 
 export const UI_TEXT = {
@@ -46,7 +45,7 @@ export const UI_TEXT = {
     locationLabel: "Vị trí",
     viewProject: "Xem dự án",
     allTag: "tất cả",
-    contactIntro: "Đang tìm vị trí Game Designer hoặc Unity Developer. Liên hệ trực tiếp qua:",
+    contactIntro: "Liên hệ để trao đổi về công việc và hợp tác qua:",
     formName: "Tên của bạn",
     formEmail: "Email",
     formSubject: "Chủ đề",
@@ -70,7 +69,7 @@ export const UI_TEXT = {
     achievementTitle: "THÀNH TỰU MỞ KHOÁ",
     achievementBody: "Đã gửi tin nhắn!",
     pressStart: "NHẤN ĐỂ BẮT ĐẦU",
-    bootSubtitle: "Portfolio của một Game Designer × Unity Developer",
+    bootSubtitle: "Khám phá portfolio của tôi",
     bootHint: "Âm thanh mặc định BẬT — bấm để bắt đầu",
     bootNewGame: "NEW GAME +",
   },
@@ -84,7 +83,7 @@ export const UI_TEXT = {
     locationLabel: "Location",
     viewProject: "View project",
     allTag: "all",
-    contactIntro: "Currently looking for Game Designer or Unity Developer roles. Reach out directly via:",
+    contactIntro: "Get in touch about opportunities and collaborations via:",
     formName: "Your name",
     formEmail: "Email",
     formSubject: "Subject",
@@ -108,7 +107,7 @@ export const UI_TEXT = {
     achievementTitle: "ACHIEVEMENT UNLOCKED",
     achievementBody: "Message sent!",
     pressStart: "PRESS START",
-    bootSubtitle: "A Game Designer × Unity Developer Portfolio",
+    bootSubtitle: "Explore my portfolio",
     bootHint: "Sound ON by default — click to begin",
     bootNewGame: "NEW GAME +",
   },

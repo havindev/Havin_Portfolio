@@ -1,4 +1,19 @@
-export type Role = "design" | "dev";
+export type Role = string;
+export type JobRole = {
+  id: string;
+  name: string;
+  name_en: string;
+  color: string;
+  stats?: Stat[];
+  intro?: string;
+  intro_en?: string;
+  tagline: string;
+  tagline_en: string;
+  summary: string;
+  summary_en: string;
+  cv_url: string;
+  cv_url_en: string;
+};
 export type Locale = "vi" | "en";
 
 export type Stat = {
@@ -8,6 +23,7 @@ export type Stat = {
 };
 
 export type Profile = {
+  job_roles?: JobRole[];
   id: string;
   full_name: string;
   headline: string;
@@ -35,8 +51,9 @@ export type Profile = {
 };
 
 export type Skill = {
+  roles?: Role[];
   id: string;
-  category: "design" | "engineering" | "tools";
+  category: "design" | "engineering" | "tools" | "workflow" | "soft";
   name: string;
   name_en?: string;
   sort_order: number;
@@ -61,6 +78,12 @@ export type Experience = {
 };
 
 export type Project = {
+  cover_url?: string;
+  gallery_urls?: string[];
+  video_url?: string;
+  featured?: boolean;
+  contributions?: Bullet[];
+  team_size?: number | null;
   id: string;
   title: string;
   subtitle: string;

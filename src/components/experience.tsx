@@ -15,14 +15,18 @@ export function Experience({ experiences }: { experiences: ExperienceType[] }) {
     .filter((exp) => exp.roles.includes(role))
     .sort((a, b) => a.sort_order - b.sort_order);
 
+  if (!visible.length) return null;
+
   return (
     <section id="experience" className="mx-auto max-w-4xl px-6 py-24">
-      <SectionHeading index="03" title={t.sectionExperience} />
-      <div className="relative space-y-10 border-l-[3px] border-border pl-8">
+      <SectionHeading index="04" title={t.sectionExperience} />
+      <div className="role-content experience-track relative space-y-10 border-l-[3px] border-border pl-8">
         {visible.map((exp, i) => {
           const bullets = pickBullets(exp.bullets, role, locale);
-          return (
-            <Reveal key={exp.id} delay={i * 0.1} className="relative">
+          if (!visible.length) return null;
+
+  return (
+            <Reveal key={exp.id} delay={i * 0.1} className="experience-entry relative">
               <span className="absolute -left-[2.45rem] top-0.5 h-3 w-3 border-2 border-ink bg-accent" />
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="font-pixel text-sm sm:text-base">{pick(exp.title, exp.title_en, locale)}</h3>

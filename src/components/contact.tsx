@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { SocialLinks } from "@/components/social-links";
 import { useLocale } from "@/components/locale-context";
+import { PixelMailIcon, PixelPhoneIcon, PixelPinIcon } from "@/components/pixel-icons";
 import { Reveal } from "@/components/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { useSound } from "@/components/sound-context";
@@ -30,6 +32,8 @@ export function Contact({ profile }: { profile: Profile }) {
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("failed");
+      const result = await res.json();
+      if (!result.persisted) throw new Error("not persisted");
       setStatus("sent");
       form.reset();
       playBlip("success");
@@ -47,47 +51,60 @@ export function Contact({ profile }: { profile: Profile }) {
         <div className="space-y-4 sm:col-span-2">
           <p className="text-sm leading-relaxed text-muted">{t.contactIntro}</p>
           <div className="space-y-3 text-sm">
-            <a href={`mailto:${profile.email}`} className="flex items-center gap-2 hover:text-accent">
-              <Image src="/icons/mail.png" alt="" width={18} height={18} /> {profile.email}
+            <a href={`mailto:${profile.email}`} className="flex min-w-0 items-center gap-2 break-all hover:text-accent">
+              <PixelMailIcon size={16} className="shrink-0 text-accent" /> {profile.email}
             </a>
-            <a href={`tel:${profile.phone}`} className="flex items-center gap-2 hover:text-accent">
-              <Image src="/icons/phone.png" alt="" width={18} height={18} /> {profile.phone}
+            <a href={`tel:${profile.phone}`} className="flex min-w-0 items-center gap-2 break-all hover:text-accent">
+              <PixelPhoneIcon size={16} className="shrink-0 text-accent" /> {profile.phone}
             </a>
             <div className="flex items-center gap-2 text-muted">
-              <Image src="/icons/map-pin.png" alt="" width={18} height={18} />{" "}
+              <PixelPinIcon size={16} className="shrink-0 text-accent" />{" "}
               {pick(profile.location, profile.location_en, locale)}
             </div>
           </div>
+          <SocialLinks />
         </div>
 
-        <form onSubmit={handleSubmit} className="card space-y-4 p-6 sm:col-span-3">
+        <form aria-busy={status === "sending"} onSubmit={handleSubmit} className="card space-y-4 p-6 sm:col-span-3">
           <div className="grid gap-4 sm:grid-cols-2">
+            <label htmlFor="contact-name" className="block min-w-0 space-y-2 text-sm text-foreground/90">
+            <span>{t.formName}</span>
             <input
-              name="name"
+              name="name" autoComplete="name" id="contact-name"
               required
               placeholder={t.formName}
-              className="border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
+              className="w-full min-w-0 border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
             />
+          </label>
+            <label htmlFor="contact-email" className="block min-w-0 space-y-2 text-sm text-foreground/90">
+            <span>{t.formEmail}</span>
             <input
-              name="email"
+              name="email" autoComplete="email" id="contact-email"
               type="email"
               required
               placeholder={t.formEmail}
-              className="border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
+              className="w-full min-w-0 border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
             />
+          </label>
           </div>
-          <input
-            name="subject"
+          <label htmlFor="contact-subject" className="block min-w-0 space-y-2 text-sm text-foreground/90">
+            <span>{t.formSubject}</span>
+            <input
+            name="subject" id="contact-subject"
             placeholder={t.formSubject}
-            className="w-full border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
+            className="w-full min-w-0 border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
           />
-          <textarea
-            name="message"
+          </label>
+          <label htmlFor="contact-message" className="block min-w-0 space-y-2 text-sm text-foreground/90">
+            <span>{t.formMessage}</span>
+            <textarea
+            name="message" id="contact-message"
             required
             rows={4}
             placeholder={t.formMessage}
-            className="w-full border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
+            className="w-full min-w-0 border-[3px] border-ink bg-surface-raised px-4 py-2.5 text-sm outline-none focus:border-accent"
           />
+          </label>
           <button
             type="submit"
             disabled={status === "sending"}
@@ -95,8 +112,8 @@ export function Contact({ profile }: { profile: Profile }) {
           >
             {status === "sending" ? t.formSending : t.formSubmit}
           </button>
-          {status === "sent" && <p className="text-sm text-accent">{t.formSuccess}</p>}
-          {status === "error" && <p className="text-sm text-red-400">{t.formError}</p>}
+          {status === "sent" && <p role="status" className="text-sm text-accent">{t.formSuccess}</p>}
+          {status === "error" && <p role="alert" className="text-sm text-red-400">{t.formError}</p>}
         </form>
       </Reveal>
 
@@ -116,3 +133,4 @@ export function Contact({ profile }: { profile: Profile }) {
     </section>
   );
 }
+

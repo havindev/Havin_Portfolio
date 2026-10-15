@@ -6,16 +6,24 @@ export function Footer({ name }: { name: string }) {
         <span>Built with Next.js & Supabase</span>
       </div>
       <p className="font-mono mx-auto mt-2 max-w-6xl text-center text-[10px] text-muted/70 sm:text-left">
-        Music: &ldquo;Lofi Vinyl E-Piano Loop&rdquo; by{" "}
+        Music: &ldquo;Celtic Atmosphere&rdquo; by{" "}
         <a
-          href="https://freesound.org/people/holizna/sounds/629176/"
+          href="https://creatorchords.com/music/celtic-atmosphere/"
           target="_blank"
           rel="noreferrer"
           className="hover:text-accent"
         >
-          holizna
+          Alexander Nakarada (CreatorChords)
         </a>{" "}
-        (Freesound, CC0)
+        — Licensed under{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-accent"
+        >
+          CC BY 4.0
+        </a>
       </p>
     </footer>
   );

@@ -11,6 +11,7 @@ create extension if not exists "pgcrypto";
 -- Game Designer (default) text — only fill them in where the two roles should read differently.
 create table if not exists profile (
   id uuid primary key default gen_random_uuid(),
+  job_roles jsonb check (job_roles is null or (jsonb_typeof(job_roles) = 'array' and jsonb_array_length(job_roles) > 0)),
   full_name text not null default '',
   headline text not null default '',
   headline_en text not null default '',
@@ -264,3 +265,47 @@ insert into education (school, degree, degree_en, period, note, sort_order) valu
 ('Aptech Learning', 'Information Technology', 'Information Technology', '2024 – Present', '', 2),
 ('Arena Multimedia', 'Animation, VFX & 3D Game', 'Animation, VFX & 3D Game', '2026 – Present', '', 3),
 ('Harold M. Brathwaite S.S.', 'High School, Canada', 'High School, Canada', '2018 – 2020', '', 4);
+
+-- Atomic ordering; existing table RLS still controls who may update.
+create or replace function public.reorder_content(content_table text, ordered_ids uuid[])
+returns void language plpgsql security invoker set search_path = public as $$
+declare affected integer;
+begin
+  if content_table not in ('education', 'experiences', 'projects', 'skills') then
+    raise exception 'Unsupported content table';
+  end if;
+  if cardinality(ordered_ids) = 0 or cardinality(ordered_ids) <> (select count(distinct id) from unnest(ordered_ids) as ids(id)) then
+    raise exception 'Invalid ordering';
+  end if;
+  execute format('update public.%I as item set sort_order = ordering.position - 1 from unnest($1) with ordinality as ordering(id, position) where item.id = ordering.id', content_table) using ordered_ids;
+  get diagnostics affected = row_count;
+  if affected <> cardinality(ordered_ids) then
+    raise exception 'Unable to update all items';
+  end if;
+end;
+$$;
+revoke all on function public.reorder_content(text, uuid[]) from public;
+grant execute on function public.reorder_content(text, uuid[]) to authenticated;
+
+-- Public portfolio images / CVs. Writes require the same authenticated access as admin content.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('portfolio-assets', 'portfolio-assets', true, 10485760, array['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "portfolio_assets_insert" on storage.objects;
+create policy "portfolio_assets_insert" on storage.objects for insert to authenticated
+with check (bucket_id = 'portfolio-assets' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Role-specific skills and verified personal contribution fields.
+alter table public.skills add column if not exists roles text[] not null default '{design,dev}';
+alter table public.projects add column if not exists contributions jsonb not null default '[]';
+alter table public.projects add column if not exists team_size integer check (team_size > 0);
+
+-- Extend skill groups while preserving existing records.
+alter table public.skills drop constraint if exists skills_category_check;
+alter table public.skills add constraint skills_category_check
+  check (category in ('design', 'engineering', 'tools', 'workflow', 'soft'));
+
+alter table public.projects add column if not exists cover_url text not null default '';
+alter table public.projects add column if not exists video_url text not null default '';
+alter table public.projects add column if not exists featured boolean not null default false;

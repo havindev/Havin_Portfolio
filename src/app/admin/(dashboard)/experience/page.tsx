@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAdminRoles } from "@/components/admin-role-options";
+import { AdminSortableList } from "@/components/admin-sortable-list";
 import { createClient } from "@/lib/supabase/client";
 import type { Bullet, Experience, Role } from "@/lib/types";
 
@@ -16,6 +18,7 @@ const EMPTY: Omit<Experience, "id"> = {
 const EMPTY_BULLET: Bullet = { text: "", text_en: "", roles: ["design", "dev"] };
 
 export default function AdminExperiencePage() {
+  const jobRoles = useAdminRoles();
   const [items, setItems] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
@@ -34,7 +37,7 @@ export default function AdminExperiencePage() {
   }, []);
 
   function startNew() {
-    setDraft({ ...EMPTY, sort_order: items.length });
+    setDraft({ ...EMPTY, sort_order: Math.max(-1, ...items.map((item) => item.sort_order)) + 1 });
     setEditingId("new");
   }
 
@@ -134,17 +137,17 @@ export default function AdminExperiencePage() {
 
           <div>
             <p className="mb-2 text-sm font-medium text-muted">
-              Mục này hiện cho vai trò (ẩn hoàn toàn nếu bỏ chọn cả hai)
+              Mục này hiện cho vai trò (ẩn hoàn toàn nếu bỏ chọn tất cả)
             </p>
-            <div className="flex gap-4 text-sm">
-              {(["design", "dev"] as Role[]).map((r) => (
+            <div className="flex flex-wrap gap-4 text-sm">
+              {jobRoles.map(({ id: r, name }) => (
                 <label key={r} className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={draft.roles.includes(r)}
                     onChange={() => toggleRole(r)}
                   />
-                  {r}
+                  {name}
                 </label>
               ))}
             </div>
@@ -173,15 +176,15 @@ export default function AdminExperiencePage() {
                     className="mt-2 w-full rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
                   />
                   <div className="mt-2 flex items-center justify-between">
-                    <div className="flex gap-4 text-sm">
-                      {(["design", "dev"] as Role[]).map((r) => (
+                    <div className="flex flex-wrap gap-4 text-sm">
+                      {jobRoles.map(({ id: r, name }) => (
                         <label key={r} className="flex items-center gap-2">
                           <input
                             type="checkbox"
                             checked={b.roles.includes(r)}
                             onChange={() => toggleBulletRole(i, r)}
                           />
-                          {r}
+                          {name}
                         </label>
                       ))}
                     </div>
@@ -222,9 +225,9 @@ export default function AdminExperiencePage() {
         </div>
       )}
 
-      <ul className="space-y-3">
-        {items.map((item) => (
-          <li key={item.id} className="card flex items-start justify-between gap-4 rounded-2xl p-4">
+      <AdminSortableList items={items} table="experiences" onChange={setItems} disabled={!!editingId}>
+        {(item) => (
+          <div className="card flex items-start justify-between gap-4 rounded-2xl p-4">
             <div>
               <p className="font-medium">{item.title}</p>
               <p className="font-mono text-xs text-accent">
@@ -242,9 +245,9 @@ export default function AdminExperiencePage() {
                 Xoá
               </button>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+        )}
+      </AdminSortableList>
     </div>
   );
 }

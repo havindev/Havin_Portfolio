@@ -22,7 +22,16 @@ const baloo = Baloo_2({
 });
 
 export const metadata: Metadata = {
-  title: "Nguyễn Trần Trung Hiếu — Game Designer × Unity Developer",
+  metadataBase: new URL("https://havin-portfolio.vercel.app"),
+  openGraph: {
+    title: "Havin Nguyen — Portfolio Website",
+    description: "Game design, gameplay development and selected projects.",
+    type: "website",
+    url: "https://havin-portfolio.vercel.app",
+    images: [{ url: "/images/logo-h.webp", alt: "Havin Nguyen" }],
+  },
+  twitter: { card: "summary", title: "Havin Nguyen — Portfolio Website", images: ["/images/logo-h.webp"] },
+  title: "Havin Nguyen — Portfolio Website",
   description:
     "Portfolio của Nguyễn Trần Trung Hiếu: Game Designer & Unity Developer chuyên mobile puzzle, core loop, level design và gameplay tooling.",
 };
@@ -34,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${baloo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)]">
+        <a className="skip-link" href="#main-content">Bỏ qua điều hướng / Skip to content</a>
         {children}
       </body>
     </html>

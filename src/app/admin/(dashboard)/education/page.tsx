@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminSortableList } from "@/components/admin-sortable-list";
 import { createClient } from "@/lib/supabase/client";
 import type { Education } from "@/lib/types";
 
@@ -31,7 +32,7 @@ export default function AdminEducationPage() {
   }, []);
 
   function startNew() {
-    setDraft({ ...EMPTY, sort_order: items.length });
+    setDraft({ ...EMPTY, sort_order: Math.max(-1, ...items.map((item) => item.sort_order)) + 1 });
     setEditingId("new");
   }
 
@@ -130,9 +131,9 @@ export default function AdminEducationPage() {
         </div>
       )}
 
-      <ul className="space-y-3">
-        {items.map((item) => (
-          <li key={item.id} className="card flex items-start justify-between gap-4 rounded-2xl p-4">
+      <AdminSortableList items={items} table="education" onChange={setItems} disabled={!!editingId}>
+        {(item) => (
+          <div className="card flex items-start justify-between gap-4 rounded-2xl p-4">
             <div>
               <p className="font-medium">{item.school}</p>
               <p className="font-mono text-xs text-accent">
@@ -150,9 +151,9 @@ export default function AdminEducationPage() {
                 Xoá
               </button>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+        )}
+      </AdminSortableList>
     </div>
   );
 }

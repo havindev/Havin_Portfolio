@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminContributionsEditor } from "@/components/admin-contributions-editor";
+import { AdminTagsEditor } from "@/components/admin-tags-editor";
+import { useAdminRoles } from "@/components/admin-role-options";
+import { AdminFileUpload } from "@/components/admin-file-upload";
+import { AdminSortableList } from "@/components/admin-sortable-list";
 import { createClient } from "@/lib/supabase/client";
 import type { Project, Role } from "@/lib/types";
 
@@ -18,6 +23,10 @@ const EMPTY: Omit<Project, "id"> = {
 };
 
 export default function AdminProjectsPage() {
+  const jobRoles = useAdminRoles();
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploads, setUploads] = useState(0);
   const [items, setItems] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
@@ -36,7 +45,7 @@ export default function AdminProjectsPage() {
   }, []);
 
   function startNew() {
-    setDraft({ ...EMPTY, sort_order: items.length });
+    setDraft({ ...EMPTY, sort_order: Math.max(-1, ...items.map((item) => item.sort_order)) + 1 });
     setEditingId("new");
   }
 
@@ -46,14 +55,22 @@ export default function AdminProjectsPage() {
   }
 
   async function save() {
+    if (uploads > 0 || saving) return;
+    setSaving(true);
+    setSaveError("");
+    const tags = Array.from(new Map(draft.tags.map((tag) => tag.trim()).filter(Boolean).map((tag) => [tag.toLocaleLowerCase(), tag])).values());
     const supabase = createClient();
-    if (editingId === "new") {
-      await supabase.from("projects").insert(draft);
-    } else if (editingId) {
-      await supabase.from("projects").update(draft).eq("id", editingId);
-    }
-    setEditingId(null);
-    refresh();
+    try {
+      const payload = { ...draft, tags };
+      const { error } = editingId === "new"
+        ? await supabase.from("projects").insert(payload)
+        : await supabase.from("projects").update(payload).eq("id", editingId!);
+      if (error) throw error;
+      setEditingId(null);
+      await refresh();
+    } catch {
+      setSaveError("Không lưu được dự án. Hãy thử lại.");
+    } finally { setSaving(false); }
   }
 
   async function remove(id: string) {
@@ -76,6 +93,7 @@ export default function AdminProjectsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Projects</h1>
         <button
+          disabled={uploads > 0 || saving}
           onClick={startNew}
           className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-black"
         >
@@ -158,21 +176,17 @@ export default function AdminProjectsPage() {
             />
           </fieldset>
 
+          <label className="block space-y-2 text-sm">Quy mô nhóm (để trống nếu chưa xác nhận)
+            <input type="number" min="1" step="1" value={draft.team_size ?? ""} onChange={(e) => setDraft({ ...draft, team_size: e.target.value ? Number(e.target.value) : null })} className="ml-2 border border-border bg-surface-raised p-2" />
+          </label>
+          <AdminFileUpload label="Ảnh bìa dự án (ảnh ngang / screenshot)" kind="image" value={draft.cover_url ?? ""} onBusyChange={(busy) => setUploads((count) => count + (busy ? 1 : -1))} onChange={(url) => setDraft((current) => ({ ...current, cover_url: url }))} />
+          <label className="block space-y-2 text-sm">Video demo YouTube
+            <input value={draft.video_url ?? ""} onChange={(e) => setDraft({ ...draft, video_url: e.target.value })} placeholder="https://youtu.be/..." className="w-full border border-border bg-surface-raised p-3" />
+          </label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.featured ?? false} onChange={(e) => setDraft({ ...draft, featured: e.target.checked })} /> Dự án tiêu biểu (nếu nhiều mục được chọn, ưu tiên mục có thứ tự đầu tiên)</label>
+          <AdminContributionsEditor value={draft.contributions ?? []} roles={jobRoles.filter((role) => draft.roles.includes(role.id))} onChange={(contributions) => setDraft((current) => ({ ...current, contributions }))} />
+          <AdminTagsEditor key={editingId} value={draft.tags} suggestions={Array.from(new Set(items.flatMap((item) => item.tags)))} onChange={(tags) => setDraft((current) => ({ ...current, tags }))} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              value={draft.tags.join(", ")}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  tags: e.target.value
-                    .split(",")
-                    .map((t) => t.trim())
-                    .filter(Boolean),
-                })
-              }
-              placeholder="Tags, phân cách bởi dấu phẩy"
-              className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
-            />
             <input
               value={draft.metric_label}
               onChange={(e) => setDraft({ ...draft, metric_label: e.target.value })}
@@ -181,12 +195,7 @@ export default function AdminProjectsPage() {
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              value={draft.image_url}
-              onChange={(e) => setDraft({ ...draft, image_url: e.target.value })}
-              placeholder="Link ảnh/thumbnail"
-              className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
-            />
+            <AdminFileUpload label="Ảnh dự án / thumbnail" kind="image" value={draft.image_url} onBusyChange={(busy) => setUploads((count) => count + (busy ? 1 : -1))} onChange={(url) => setDraft((current) => ({ ...current, image_url: url }))} />
             <input
               value={draft.link_live}
               onChange={(e) => setDraft({ ...draft, link_live: e.target.value })}
@@ -194,26 +203,29 @@ export default function AdminProjectsPage() {
               className="rounded-lg border border-border bg-surface-raised px-3 py-2 text-sm outline-none focus:border-accent"
             />
           </div>
-          <div className="flex gap-4 text-sm">
-            {(["design", "dev"] as Role[]).map((r) => (
+          <div className="flex flex-wrap gap-4 text-sm">
+            {jobRoles.map(({ id: r, name }) => (
               <label key={r} className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={draft.roles.includes(r)}
                   onChange={() => toggleRole(r)}
                 />
-                {r}
+                {name}
               </label>
             ))}
           </div>
+          {saveError && <p role="alert" className="text-red-400">{saveError}</p>}
           <div className="flex gap-2">
             <button
+              disabled={uploads > 0 || saving}
               onClick={save}
               className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-black"
             >
               Lưu
             </button>
             <button
+              disabled={uploads > 0 || saving}
               onClick={() => setEditingId(null)}
               className="rounded-full border border-border px-4 py-2 text-sm text-muted"
             >
@@ -223,9 +235,10 @@ export default function AdminProjectsPage() {
         </div>
       )}
 
-      <ul className="space-y-3">
-        {items.map((item) => (
-          <li key={item.id} className="card flex items-start justify-between gap-4 rounded-2xl p-4">
+      <fieldset disabled={uploads > 0 || saving} className="min-w-0">
+      <AdminSortableList items={items} table="projects" onChange={setItems} disabled={!!editingId || uploads > 0}>
+        {(item) => (
+          <div className="card flex items-start justify-between gap-4 rounded-2xl p-4">
             <div>
               <p className="font-medium">{item.title}</p>
               <p className="font-mono text-xs text-accent">{item.subtitle}</p>
@@ -241,9 +254,10 @@ export default function AdminProjectsPage() {
                 Xoá
               </button>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+        )}
+      </AdminSortableList>
+      </fieldset>
     </div>
   );
 }

@@ -33,6 +33,8 @@ function PixelGrid({
       viewBox={`0 0 ${size} ${size}`}
       className={className}
       aria-hidden
+      shapeRendering="crispEdges"
+      focusable="false"
     >
       {rects.map((r, i) => (
         <rect key={i} x={r.x} y={r.y} width={cell} height={cell} fill="currentColor" />
@@ -76,3 +78,84 @@ export function PixelChevronDownIcon({
     </span>
   );
 }
+
+const PENCIL_PATTERN = [
+  "................",
+  "..........XX....",
+  ".........X..X...",
+  "........X....X..",
+  ".......X....X...",
+  "......X....X....",
+  ".....X....X.....",
+  "....X....X......",
+  "...X....X.......",
+  "..X....X........",
+  "..XX..X.........",
+  "..X.XX..........",
+  "..X.X...........",
+  "..XX............",
+  "................",
+  "................",
+];
+
+const CODE_PATTERN = [
+  "................",
+  "................",
+  ".........X......",
+  ".........X......",
+  "....X...X..X....",
+  "...X....X...X...",
+  "..X.....X....X..",
+  ".X.....X......X.",
+  "..X....X.....X..",
+  "...X...X....X...",
+  "....X.X....X....",
+  "......X.........",
+  "......X.........",
+  "................",
+  "................",
+  "................",
+];
+
+const ARROW_RIGHT_PATTERN = [
+  "................",
+  "................",
+  "................",
+  "........XX......",
+  ".........XX.....",
+  "..........XX....",
+  "...........XX...",
+  "..XXXXXXXXXXXX..",
+  "..XXXXXXXXXXXX..",
+  "...........XX...",
+  "..........XX....",
+  ".........XX.....",
+  "........XX......",
+  "................",
+  "................",
+  "................",
+];
+
+export function PixelPencilIcon(props: { size?: number; className?: string }) {
+  return <PixelGrid pattern={PENCIL_PATTERN} {...props} />;
+}
+
+export function PixelCodeIcon(props: { size?: number; className?: string }) {
+  return <PixelGrid pattern={CODE_PATTERN} {...props} />;
+}
+
+export function PixelArrowRightIcon(props: { size?: number; className?: string }) {
+  return <PixelGrid pattern={ARROW_RIGHT_PATTERN} {...props} />;
+}
+
+const SOUND_PATTERN = ["................", "................", "......XX........", ".....XXX...X....", "....XXXX....X...", ".XXXXXXX.X...X..", ".XXXXXXX..X..X..", ".XXXXXXX..X..X..", ".XXXXXXX..X..X..", ".XXXXXXX.X...X..", "....XXXX....X...", ".....XXX...X....", "......XX........", "................", "................", "................"];
+const MUTED_PATTERN = ["................", "................", "......XX........", ".....XXX........", "....XXXX........", ".XXXXXXX.X...X..", ".XXXXXXX..X.X...", ".XXXXXXX...X....", ".XXXXXXX..X.X...", ".XXXXXXX.X...X..", "....XXXX........", ".....XXX........", "......XX........", "................", "................", "................"];
+const MAIL_PATTERN = ["................", "................", "................", ".XXXXXXXXXXXXXX.", ".X.X........X.X.", ".X..X......X..X.", ".X...X....X...X.", ".X....X..X....X.", ".X.....XX.....X.", ".X............X.", ".X............X.", ".XXXXXXXXXXXXXX.", "................", "................", "................", "................"];
+const PHONE_PATTERN = ["................", "................", "..XXX...........", ".X..XX..........", ".X...X..........", ".X...X..........", "..X.X...........", "..X.X...........", "...X.X..........", "....X.X...XX....", ".....X.XXX..X...", "......X.....X...", ".......XX..X....", ".........XX.....", "................", "................"];
+const PIN_PATTERN = ["................", "................", ".....XXXXXX.....", "....X......X....", "...X........X...", "...X..XXXX..X...", "...X..X..X..X...", "...X..XXXX..X...", "....X......X....", ".....X....X.....", "......X..X......", "......X..X......", ".......XX.......", "................", "................", "................"];
+export function PixelSoundIcon({ muted = false, ...props }: { muted?: boolean; size?: number; className?: string }) {
+  return <PixelGrid pattern={muted ? MUTED_PATTERN : SOUND_PATTERN} {...props} />;
+}
+export function PixelMailIcon(props: { size?: number; className?: string }) { return <PixelGrid pattern={MAIL_PATTERN} {...props} />; }
+export function PixelPhoneIcon(props: { size?: number; className?: string }) { return <PixelGrid pattern={PHONE_PATTERN} {...props} />; }
+export function PixelPinIcon(props: { size?: number; className?: string }) { return <PixelGrid pattern={PIN_PATTERN} {...props} />; }

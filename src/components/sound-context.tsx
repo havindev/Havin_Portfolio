@@ -18,24 +18,25 @@ const MUTE_KEY = "havin-portfolio-muted";
 const BOOTED_KEY = "havin-portfolio-booted";
 
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [booted, setBooted] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [booted, setBooted] = useState(true);
+  const [muted, setMuted] = useState(true);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMuted(localStorage.getItem(MUTE_KEY) === "1");
+      setMuted(true);
       // Returning to the site within the same tab session skips the boot screen.
       if (sessionStorage.getItem(BOOTED_KEY) === "1") setBooted(true);
     } catch {
       // ignore
     }
 
-    const audio = new Audio("/audio/bgm-lofi-piano.mp3");
+    const audio = new Audio("/audio/bgm-celtic-atmosphere.mp3");
+    audio.preload = "none";
     audio.loop = true;
-    audio.volume = 0.35;
+    audio.volume = 0.18;
     bgmRef.current = audio;
     return () => {
       audio.pause();
@@ -87,10 +88,9 @@ export function SoundProvider({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    getCtx();
     playBlip("confirm");
     if (!muted) void bgmRef.current?.play().catch(() => {});
-  }, [getCtx, muted, playBlip]);
+  }, [muted, playBlip]);
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
