@@ -1,6 +1,7 @@
 import { MotionProvider } from "@/components/motion-context";
 import { PageControls } from "@/components/page-controls";
 import { About } from "@/components/about";
+import { BootScreen } from "@/components/boot-screen";
 import { Contact } from "@/components/contact";
 import { Education } from "@/components/education";
 import { Experience } from "@/components/experience";
@@ -26,6 +27,7 @@ export default async function Home() {
       <MotionProvider>
       <SoundProvider>
         <RoleProvider roles={getJobRoles(profile)}>
+          <BootScreen name={profile.full_name} />
           <SfxBinder />
           <PixelEffects />
           <PageControls />

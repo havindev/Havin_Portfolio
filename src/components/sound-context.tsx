@@ -18,7 +18,7 @@ const MUTE_KEY = "havin-portfolio-muted";
 const BOOTED_KEY = "havin-portfolio-booted";
 
 export function SoundProvider({ children }: { children: ReactNode }) {
-  const [booted, setBooted] = useState(true);
+  const [booted, setBooted] = useState(false);
   const [muted, setMuted] = useState(true);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
