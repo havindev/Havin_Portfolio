@@ -19,14 +19,14 @@ const BOOTED_KEY = "havin-portfolio-booted";
 
 export function SoundProvider({ children }: { children: ReactNode }) {
   const [booted, setBooted] = useState(false);
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMuted(true);
+      setMuted(localStorage.getItem(MUTE_KEY) === "1");
       // Returning to the site within the same tab session skips the boot screen.
       if (sessionStorage.getItem(BOOTED_KEY) === "1") setBooted(true);
     } catch {
