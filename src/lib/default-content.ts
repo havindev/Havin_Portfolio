@@ -25,6 +25,7 @@ const profile: Profile = {
   location: "Ho Chi Minh City, Vietnam",
   location_en: "Ho Chi Minh City, Vietnam",
   cv_url: "/cv/nguyen-tran-trung-hieu-game-designer.pdf",
+  cv_url_en: "/cv/nguyen-tran-trung-hieu-game-designer-en.pdf",
   avatar_url: "/images/avatar-photo.jpg",
   stats: [
     { label: "Games Shipped", value: "2" },
